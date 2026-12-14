@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import tr.edu.sakarya.bil002.dto.AccountCreateRequest;
+import tr.edu.sakarya.bil002.dto.AccountSummary;
 import tr.edu.sakarya.bil002.dto.DepositRequest;
 import tr.edu.sakarya.bil002.dto.WithdrawRequest;
 import tr.edu.sakarya.bil002.model.Account;
@@ -80,6 +81,11 @@ public class AccountController {
     @PostMapping("/{accountNumber}/interest")
     public ResponseEntity<Account> applyInterest(@PathVariable String accountNumber) {
         return ResponseEntity.ok(accountService.calculateInterest(accountNumber));
+    }
+
+    @GetMapping("/{accountNumber}/summary")
+    public ResponseEntity<AccountSummary> getSummary(@PathVariable String accountNumber) {
+        return ResponseEntity.ok(accountService.getSummary(accountNumber));
     }
 
     @GetMapping("/{accountNumber}/transactions")
