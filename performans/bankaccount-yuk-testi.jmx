@@ -2,7 +2,7 @@
 <jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
   <hashTree>
     <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="BIL002 BankAccount Yük ve Eşzamanlılık Testi" enabled="true">
-      <stringProp name="TestPlan.comments">Varsayılan hedef canlı servis. Çalıştırma: jmeter -n -t performans/bankaccount-yuk-testi.jmx -Jtoken=&lt;TOKEN&gt; -l performans/sonuclar/sonuc.csv -e -o performans/sonuclar/html . Yerel: -Jprotocol=http -Jhost=localhost -Jport=8080 -Jbase=</stringProp>
+      <stringProp name="TestPlan.comments">Varsayılan hedef canlı servis. Çalıştırma: jmeter -n -t performans/bankaccount-yuk-testi.jmx -Jtoken=&lt;TOKEN&gt; -l performans/sonuclar/sonuc.csv -e -o performans/sonuclar/html . Yerel: -Jprotocol=http -Jhost=localhost -Jport=8080 -Jyerel=true. Düşünme süresi: -Jbekleme=100 (ms)</stringProp>
       <boolProp name="TestPlan.functional_mode">false</boolProp>
       <boolProp name="TestPlan.serialize_threadgroups">true</boolProp>
       <boolProp name="TestPlan.tearDown_on_shutdown">true</boolProp>
@@ -25,7 +25,7 @@
           </elementProp>
           <elementProp name="BASE" elementType="Argument">
             <stringProp name="Argument.name">BASE</stringProp>
-            <stringProp name="Argument.value">${__P(base,/s/${__P(token,TOKEN_BURAYA)})}</stringProp>
+            <stringProp name="Argument.value">${__groovy(props.getProperty('yerel') == 'true' ? '' : (props.getProperty('base') ?: '/s/' + (props.getProperty('token') ?: 'TOKEN_BURAYA')).trim())}</stringProp>
             <stringProp name="Argument.metadata">=</stringProp>
           </elementProp>
           <elementProp name="USERS" elementType="Argument">
@@ -227,6 +227,10 @@ props.put("hesapB", j.accountNumber.toString())</stringProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
       </ThreadGroup>
       <hashTree>
+        <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Düşünme süresi (-Jbekleme, ms)" enabled="true">
+          <stringProp name="ConstantTimer.delay">${__P(bekleme,100)}</stringProp>
+        </ConstantTimer>
+        <hashTree/>
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="S1 - Para yatır 10 TL" enabled="true">
           <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
           <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
@@ -304,6 +308,10 @@ props.put("hesapB", j.accountNumber.toString())</stringProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
       </ThreadGroup>
       <hashTree>
+        <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Düşünme süresi (-Jbekleme, ms)" enabled="true">
+          <stringProp name="ConstantTimer.delay">${__P(bekleme,100)}</stringProp>
+        </ConstantTimer>
+        <hashTree/>
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="S2 - Transfer A -&gt; B 1 TL" enabled="true">
           <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
           <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
@@ -447,6 +455,7 @@ vars.put("bakiye", j.balance.toString())</stringProp>
             <stringProp name="filename"/>
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script">def tx = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())
+if (!(tx instanceof List)) { AssertionResult.setFailure(true); AssertionResult.setFailureMessage("Islem gecmisi alinamadi: HTTP " + prev.getResponseCode()); return }
 def dep = tx.findAll { it.type == "DEPOSIT" &amp;&amp; it.status == "SUCCESS" }
 double toplam = dep.collect { it.amount as double }.sum(0d)
 double beklenen = 1000d + toplam

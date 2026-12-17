@@ -23,10 +23,17 @@ jmeter -n -t performans/bankaccount-yuk-testi.jmx -Jtoken=<TOKEN> \
 
 ```bash
 mvn spring-boot:run   # ayrı bir terminalde
-jmeter -n -t performans/bankaccount-yuk-testi.jmx -Jprotocol=http -Jhost=localhost -Jport=8080 -Jbase= \
-       -Jusers=20 -Jduration=30 -l performans/sonuclar/yerel.csv
+jmeter -n -t performans/bankaccount-yuk-testi.jmx -Jprotocol=http -Jhost=localhost -Jport=8080 -Jyerel=true \
+       -Jusers=20 -Jduration=30 -l /tmp/yerel.csv
 ```
 
-Diğer parametreler: `-Jusers=50` (sanal kullanıcı), `-Jduration=60` (saniye).
+`-Jyerel=true` adres ön ekini (`/s/<TOKEN>`) kaldırır. Yerel deneme sonuçları canlı servis sonucu yerine
+geçmez, yalnızca planın çalıştığını göstermek içindir.
+
+Diğer parametreler: `-Jusers=50` (sanal kullanıcı), `-Jduration=60` (saniye), `-Jbekleme=100` (S1 ve S2'de
+her istekten önceki düşünme süresi, ms). Düşünme süresi paylaşılan canlı sunucuya gerçekçi ve saygılı bir yük
+bindirmek ve tutarlılık kontrolünde indirilen işlem geçmişinin aşırı büyümesini önlemek için eklenmiştir.
+`-Jbekleme=0` ile kapatılabilir.
+
 HTML raporu `performans/sonuclar/html/index.html` altında oluşur. Rapor Bölüm 7 için ortalama, 90p, throughput ve
 hata yüzdesi "Statistics" tablosundan alınır.

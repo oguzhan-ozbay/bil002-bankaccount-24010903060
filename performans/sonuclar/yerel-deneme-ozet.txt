@@ -1,0 +1,24 @@
+YEREL DENEME (canlı servis sonucu DEĞİLDİR)
+Amaç: test planının uçtan uca çalıştığını doğrulamak. Resmî performans sonuçları canlı servisten alınır.
+
+Tarih     : 17 Aralık 2026
+Hedef     : http://localhost:8080 (mvn package sonrası java -jar, H2 bellek içi)
+Komut     : jmeter -n -t performans/bankaccount-yuk-testi.jmx -Jprotocol=http -Jhost=localhost -Jport=8080
+            -Jyerel=true -Jusers=20 -Jduration=30 (düşünme süresi varsayılan 100 ms)
+
+Konsol çıktısı (tutarlılık kontrolü):
+  Yatirma: 2728 basarili kayit, beklenen bakiye 28280.00, gerceklesen 13280.00, kayip 15000.00 TL
+  Transfer: A=10003.00 B=10020.00 toplam=20023.00 (beklenen 20000.00)
+
+Örnekleyici                              İstek   Hata   Ort.(ms)  90p(ms)
+S1 - Para yatır 10 TL                     2728      0       1.4        2
+S1 - Bakiye sorgula                       2715      0       0.8        1
+S2 - Transfer A -> B 1 TL                 2742     36       0.6        1
+S2 - Transfer B -> A 1 TL                 2732     52       0.6        1
+
+Gözlemler:
+- Yatırma: 2728 yatırmanın tamamı 200 döndü ve SUCCESS kaydı oluştu, ancak bakiye 15.000 TL eksik (H-15).
+- Transfer: A + B toplamı 20.000 TL'den 20.023 TL'ye çıktı; eşzamanlı transferlerde de güncelleme kaybı
+  yaşanıyor ve sistemde para "yoktan var" oluyor (G-5, R-4.6).
+- S2'deki 88 hata HTTP 500'dür. Uygulama logunda karşılıklı transferlerde H2 "Deadlock detected" hatası
+  (CannotAcquireLockException) görülmektedir.
