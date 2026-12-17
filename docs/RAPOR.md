@@ -30,7 +30,9 @@ raporlanmaktadır.
 | `TransactionControllerIntegrationTest` | `integration` | 10 | 2 |
 | 5 feature dosyası (+ örnek) | `bdd` | 52 senaryo koşusu | 15 |
 
-> Sayılar test kodundan çıkarılmıştır. ⟨DOLDUR: `mvn test` çıktısındaki "Tests run" toplamıyla karşılaştır.⟩
+> Sayılar `mvn test` çıktısıyla doğrulanmıştır: `Tests run: 229, Failures: 54`. Kırmızı 54 testin tamamı `hata`
+> etiketlidir. `mvn test -DexcludedGroups=hata` → `Tests run: 175, Failures: 0` (BUILD SUCCESS),
+> `mvn test -Dgroups=hata` → `Tests run: 54, Failures: 54`.
 
 ---
 
@@ -43,7 +45,7 @@ kanıtlanmıştır.
 
 | # | Araç | Dosya:Satır | Kural / Bulgu | Önem | Yorum |
 |---|------|-------------|---------------|------|-------|
-| 1 | Checkstyle (`mvn checkstyle:check`) | tüm `src/main` | ⟨DOLDUR: ihlal sayısı⟩ | — | ⟨DOLDUR: 0 ihlal ise "kod standardına uygun"⟩ |
+| 1 | Checkstyle (`mvn checkstyle:check`) | tüm `src/main` | 0 ihlal (`You have 0 Checkstyle violations`) | — | Kod, şablondaki `checkstyle.xml` standardına uygundur. Kasıtlı hatalar stil değil mantık hatası olduğu için Checkstyle bunları göstermez |
 | 2 | Kod incelemesi (SonarLint `java:S1172`) | `AccountService.java` `validateTransferParties(source, target)` | Kullanılmayan metot parametresi (`target`) | Yüksek | Hedef hesabın durumu hiç kontrol edilmemektedir → **H-07** |
 | 3 | Kod incelemesi (SonarLint `java:S2184`) | `AccountService.java` `calculateInterest` | Tam sayı bölmesi sonucu `double`'a atanıyor (`longValue() * oran / 100 / 12`) | Kritik | Kuruşlar kaybolmaktadır → **H-11** |
 | 4 | Kod incelemesi (SonarLint `java:S2245`) | `AccountService.java` `generateAccountNumber` | Benzersizlik kontrolü olmadan `Random` ile numara üretimi | Orta | `accountNumber` sütununda `unique` kısıtı da yoktur → **H-14** |
@@ -184,9 +186,11 @@ kaydı doğrudan `TransactionRepository` ile yazılmıştır. Hesap numarası ç
 sabit değer döndüren bir üreteçle değiştirilerek (hata enjeksiyonu) zorlanmıştır.
 
 ![JaCoCo raporu](img/jacoco.png)
+![JaCoCo service paketi](img/jacoco-service.png)
 
-**Branch Coverage (service paketi):** ⟨DOLDUR⟩ %
-**Statement / Instruction Coverage (service paketi):** ⟨DOLDUR⟩ %
+**Branch Coverage (service paketi):** %100 (52 / 52 dal; `AccountService` 48/48, `TransactionService` 4/4)
+**Statement / Instruction Coverage (service paketi):** %100 (670 / 670 komut, 132 / 132 satır)
+**Proje geneli:** dal %96, komut %89 (kalan eksikler `dto`/`model` erişim metotları, `GlobalExceptionHandler.handleOther` ve `main` metodu)
 **Ham veri:** [`docs/kapsama/jacoco.csv`](kapsama/jacoco.csv)
 
 | Metot | Dal (koşul) | Test Metodu | Kapsandı mı? |
@@ -218,8 +222,10 @@ sabit değer döndüren bir üreteçle değiştirilerek (hata enjeksiyonu) zorla
 **Kapsanamayan dallar ve nedenleri.** `service` paketinde kapsanamayan bir dal beklenmemektedir. Tek dikkat
 çeken nokta `TransactionService.summarize()` içindeki `status == SUCCESS` koşulunun false dalıdır. Uygulama hiçbir
 zaman FAILED kaydı üretmediği için (H-12) bu dal normal akışla tetiklenememektedir ve WB-52'de FAILED kayıt test
-verisi olarak repoya doğrudan yazılarak kapsanmıştır. ⟨DOLDUR: JaCoCo raporunda kırmızı/sarı kalan dal varsa
-buraya yaz.⟩
+verisi olarak repoya doğrudan yazılarak kapsanmıştır. JaCoCo raporunda `service` paketinde kırmızı ya da sarı
+(kısmen kapsanan) dal kalmamıştır. Proje genelindeki tek kapsanmayan dallar `exception` paketindeki
+`GlobalExceptionHandler.handleOther` içindeki `ErrorResponse` kontrolüdür (2 dal). Bu dallar yalnızca beklenmeyen
+bir sunucu hatasında çalışır ve servis katmanı dışında kaldığı için hedefe dahil değildir.
 
 Beyaz kutu bakışıyla bulunan ve kara kutu testlerinin tek başına gösteremediği hatalar şunlardır. H-06 (günlük
 limitin önceki günleri de toplaması) zamanın kontrol edilmesini, H-14 (hesap numarası çakışması) rastgele
@@ -242,9 +248,20 @@ olmadığı için TDD-01, TDD-02 ve TDD-03 `Status expected:<200> but was:<404>`
 (olmayan hesap → 404) Spring'in eşleşmeyen yol için zaten 404 döndürmesi nedeniyle bu aşamada da geçmektedir.
 
 ```text
-⟨DOLDUR: git checkout <red-commit> && mvn test -Dtest=HesapOzetiTddTest çıktısındaki
-"Tests run: 4, Failures: 3" satırı ve ilk hata mesajı⟩
+$ git checkout f2e9acd && mvn test -Dtest=HesapOzetiTddTest
+[ERROR] Tests run: 4, Failures: 3, Errors: 0, Skipped: 0 <<< FAILURE! -- in tr.edu.sakarya.bil002.tdd.HesapOzetiTddTest
+[ERROR] tr.edu.sakarya.bil002.tdd.HesapOzetiTddTest.ozet_transferVeFaiz_toplamlaraGirmez <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+[ERROR] Failures:
+[ERROR]   HesapOzetiTddTest.ozet_islemsizHesap_sifirlarDoner:42 Status expected:<200> but was:<404>
+[ERROR]   HesapOzetiTddTest.ozet_transferVeFaiz_toplamlaraGirmez:73 Status expected:<200> but was:<404>
+[ERROR]   HesapOzetiTddTest.ozet_yatirmaVeCekim_toplanir:58 Status expected:<200> but was:<404>
+[ERROR] Tests run: 4, Failures: 3, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
 ```
+
+Yeşil commit'te (`git checkout 3de20be`) aynı komut `Tests run: 4, Failures: 0, Errors: 0` ve `BUILD SUCCESS`
+vermektedir.
 
 **Yeşil (Green).** Testi geçiren en küçük değişiklik yapılmıştır. `AccountSummary` record'u, `AccountService.getSummary()`
 metodu (toplamlar işlem geçmişi üzerinden stream ile hesaplanır) ve `AccountController`'a `@GetMapping("/{accountNumber}/summary")`
@@ -259,9 +276,9 @@ yeşil kalmıştır.
 
 | Adım | Commit mesajı | Hash |
 |------|---------------|------|
-| Red | `test(red): hesap özeti için başarısız test` | ⟨DOLDUR⟩ |
-| Green | `feat(green): hesap özeti endpoint'i` | ⟨DOLDUR⟩ |
-| Refactor | `refactor: özet hesaplamasını TransactionService'e taşı` | ⟨DOLDUR⟩ |
+| Red | `test(red): hesap özeti için başarısız test` | `f2e9acd` |
+| Green | `feat(green): hesap özeti endpoint'i` | `3de20be` |
+| Refactor | `refactor: özet hesaplamasını TransactionService'e taşı` | `2d172ab` |
 
 ---
 
@@ -283,7 +300,11 @@ Scenario Outline'ın geçen satırları CI'da çalışmaya devam etmektedir.
 | `hesap_acma.feature` | 2 senaryo + 1 Outline (7 örnek) = 9 | Geçerli açılış, bakiyesiz açılış, ad/tür/bakiye kuralları | 7 ✔, 2 ✘ (H-01) |
 | `ornek_senaryo.feature` (şablon) | 2 | Örnek yatırma senaryoları | 2 ✔ |
 
-⟨DOLDUR: `target/cucumber-report.html` ekran görüntüsü → `docs/img/cucumber.png`⟩
+`mvn test` sonrasında üretilen `target/cucumber-report.html` raporu 52 senaryo koşusundan 37'sinin geçtiğini,
+`@hata` etiketli 15 koşunun kırmızı olduğunu göstermektedir. Kırmızıların tamamı yukarıdaki tabloda belirtilen
+hata örnekleridir.
+
+![Cucumber raporu](img/cucumber.png)
 
 ---
 
@@ -382,7 +403,8 @@ Yük testi Apache JMeter ile canlı servise karşı yapılmıştır. Test planı
 dosyasındadır ve çalıştırma komutları `performans/README.md` içinde verilmiştir. Plan iki senaryodan ve bir
 tutarlılık kontrolünden oluşmaktadır. S1'de 50 sanal kullanıcı 60 saniye boyunca aynı hesaba 10 TL yatırıp
 bakiyeyi sorgulamaktadır. S2'de 50 sanal kullanıcı aynı iki hesap (A, B) arasında karşılıklı 1 TL transfer
-yapmaktadır. Test sonunda yatırma hesabında "bakiye = 1.000 + başarılı DEPOSIT kayıtlarının toplamı" eşitliği,
+yapmaktadır. Her istekten önce 100 ms düşünme süresi (`-Jbekleme`) bulunmaktadır, böylece paylaşılan sunucuya
+gerçekçi bir kullanıcı yükü bindirilmektedir. Test sonunda yatırma hesabında "bakiye = 1.000 + başarılı DEPOSIT kayıtlarının toplamı" eşitliği,
 transfer hesaplarında ise "A + B = 20.000" eşitliği kontrol edilmektedir.
 
 ![JMeter HTML raporu](img/jmeter.png)
@@ -406,7 +428,13 @@ transfer hesaplarında ise "A + B = 20.000" eşitliği kontrol edilmektedir.
 "kapasite dolu" mu)?⟩ Kod incelemesinde `Account` varlığında `@Version` alanı ya da satır kilidi bulunmadığı ve
 bakiyenin "oku → hesapla → yaz" biçiminde güncellendiği görülmüştür. Bu nedenle eşzamanlı yatırmalarda bazı
 güncellemelerin kaybolması, yani son bakiyenin başarılı kayıtların toplamından düşük çıkması beklenmektedir
-(H-15). ⟨DOLDUR: ölçülen fark buraya yazılınca bulgu kanıtlanmış olur. Fark 0 çıktıysa bunu dürüstçe belirt.⟩
+(H-15). Aynı durum yerelde `EsZamanliIslemTest` ile de ölçülmüştür: 400 eşzamanlı 10 TL yatırmanın tamamı başarılı
+dönmesine rağmen bakiye beklenen 5.000 TL yerine yaklaşık 1.500 TL olmuştur (Bölüm 9, H-15). Test planı canlıdan
+önce yerelde de denenmiştir (`performans/sonuclar/yerel-deneme-ozet.txt`). Bu denemede yatırma hesabında 15.000 TL
+kayıp, transfer hesaplarında A + B = 20.023 TL ölçülmüş, karşılıklı transferlerde ise veritabanı kilitlenmesi
+(H2 "Deadlock detected") nedeniyle isteklerin yaklaşık %1,6'sı 500 dönmüştür. Yerel sonuçlar yalnızca planın
+doğrulanması içindir, tablodaki değerler canlı servisten alınmıştır.
+⟨DOLDUR: canlıda ölçülen fark buraya yazılınca bulgu canlıda da kanıtlanmış olur. Fark 0 çıktıysa bunu dürüstçe belirt.⟩
 
 ---
 
@@ -421,9 +449,9 @@ yeşildir. `@hata` etiketli testler ayrı adımda kırmızı olarak çalışmakt
 
 | Adım | Sonuç |
 |------|-------|
-| Checkstyle kontrolü | ⟨DOLDUR⟩ |
-| Testleri çalıştır (`-DexcludedGroups=hata`) | ⟨DOLDUR⟩ |
-| Bulunan hata testleri (`@hata`) — toplam / kırmızı | ⟨DOLDUR⟩ / ⟨DOLDUR⟩ |
+| Checkstyle kontrolü | ✔ 0 ihlal |
+| Testleri çalıştır (`-DexcludedGroups=hata`) | ✔ 175 test, 0 başarısız |
+| Bulunan hata testleri (`@hata`) — toplam / kırmızı | 54 / 54 (39 JUnit + 15 Cucumber koşusu) |
 
 ---
 
@@ -600,7 +628,7 @@ Her hata kaydı rehberdeki alanlara göre düzenlenmiştir.
 |------|-------|
 | İhlal edilen gereksinim | R-2.5 (yeni bakiye = eski bakiye + amount), G-5, R-1.5'teki "eşzamanlı istekler dahil" vurgusu |
 | Yeniden üretme | Tek hesap aç, aynı hesaba çok sayıda paralel `deposit` gönder (JMeter S1 ya da `EsZamanliIslemTest`), sonra bakiye ile başarılı DEPOSIT kayıtlarının toplamını karşılaştır |
-| Beklenen / Gerçekleşen | bakiye = başlangıç + başarılı kayıt sayısı × tutar / ⟨DOLDUR: yerel test çıktısı ve canlı JMeter tutarlılık kontrolündeki fark⟩ |
+| Beklenen / Gerçekleşen | bakiye = başlangıç + başarılı kayıt sayısı × tutar / **Yerel (`EsZamanliIslemTest`, 16 iş parçacığı, 400 × 10 TL):** 400 yatırmanın hepsi başarılı ve 400 DEPOSIT SUCCESS kaydı oluşmuş, buna rağmen bakiye 5.000 TL yerine 1.450–1.530 TL çıkmıştır (art arda 5 koşuda 1.530 / 1.510 / 1.470 / 1.450 / 1.520 TL, yani her seferinde yaklaşık 3.500 TL kayıp). Kayıtlar yazılıp bakiye kaybolduğu için müşteri geçmişte görünen parayı hesabında bulamamaktadır. **Yerel JMeter denemesi (HTTP, 20 kullanıcı, 30 sn):** 2.728 başarılı yatırmada beklenen 28.280 TL yerine 13.280 TL (15.000 TL kayıp). Eşzamanlı transferlerde A + B toplamı 20.000 TL yerine 20.023 TL çıkmıştır, yani güncelleme kaybı transferde sistemde para oluşmasına yol açmaktadır (G-5, R-4.6). Özet: `performans/sonuclar/yerel-deneme-ozet.txt`. **Canlı (JMeter):** ⟨DOLDUR: canlı JMeter tutarlılık kontrolündeki fark⟩ |
 | Yakalayan test | `EsZamanliIslemTest.esZamanliYatirma_bakiyeTutarliKalmali` (CC-01), JMeter "R-2.5 bakiye tutarlılığı" doğrulaması |
 | Teknik / Etki | Beyaz kutu, performans (canlı servis), statik analiz / Kritik |
 
@@ -697,14 +725,24 @@ sonra durumun gerçekten değiştiği `elementSelectionStateToBe` ile doğrulanm
 | Dinamik yükleme örnek 1'de sonuç öğesi baştan DOM'da gizli olarak bulunurken örnek 2'de sonradan eklenmektedir | `presenceOf` yerine `visibilityOfElementLocated` kullanılmıştır, böylece iki durumda da aynı bekleme çalışmaktadır |
 | Dinamik kontroller sayfasında iki form da `#message` kimliğini kullanmaktadır | Locator form kapsayıcısıyla sınırlandırılmıştır (`#checkbox-example #message`, `#input-example #message`) |
 | Senaryoların birbirini etkilemesi riski | Her senaryo `@Before` hook'unda yeni tarayıcı açmakta, `@After`'da kapatmaktadır. Başarısız senaryoda ekran görüntüsü rapora gömülmekte ve `target/screenshots/` altına kaydedilmektedir |
-| ⟨DOLDUR: çalıştırırken karşılaşılan başka bir sorun varsa⟩ | |
+| Test makinesinde Google Chrome kurulu değildi | Ek bir kuruluma gerek kalmadan Selenium Manager hem chromedriver'ı hem de "Chrome for Testing" tarayıcısını (`~/.cache/selenium`) kendiliğinden indirmiştir. Kodda sürücü yolu sabitlenmediği için aynı yapı GitHub Actions'taki Chrome ile de çalışmaktadır |
 
 ## K2.6 Çalıştırma Sonucu
 
 Testler `mvn test` ile headless Chrome üzerinde çalıştırılmaktadır. GitHub Actions iş akışı her push'ta aynı
 komutu çalıştırıp Cucumber HTML raporunu artifact olarak yüklemektedir.
 
-![Kısım 2 mvn test çıktısı](img/kisim2-mvn-test.png)
-![Kısım 2 Cucumber raporu](img/kisim2-cucumber.png)
+`mvn test` (headless) çıktısı:
 
-⟨DOLDUR: `Tests run: 14, Failures: 0` satırı ve rapor ekran görüntüleri⟩
+```text
+[INFO] Running tr.edu.sakarya.bil002.e2e.runner.CucumberTestRunner
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 59.39 s -- in tr.edu.sakarya.bil002.e2e.runner.CucumberTestRunner
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:00 min
+```
+
+Testler art arda iki kez çalıştırılmış ve iki koşuda da 14 senaryonun tamamı geçmiştir. Cucumber HTML raporu
+Kısım 2 reposunda `docs/cucumber-report.html` olarak da bulunmaktadır.
+
+![Kısım 2 Cucumber raporu](img/kisim2-cucumber.png)
