@@ -3,8 +3,10 @@
 **Öğrenci Adı:** Oğuzhan Özbay\
 **Öğrenci No:** 24010903060\
 **Tarih:** 18 Aralık 2026\
-**Kısım 1 Repo URL (BankAccount):** https://github.com/oguzhan-ozbay/bil002-bankaccount-24010903060\
-**Kısım 2 Repo URL (Selenium + Cucumber):** https://github.com/oguzhan-ozbay/bil002-selenium-cucumber-24010903060
+**Kısım 1 Repo URL (BankAccount):**\
+<https://github.com/oguzhan-ozbay/bil002-bankaccount-24010903060>\
+**Kısım 2 Repo URL (Selenium + Cucumber):**\
+<https://github.com/oguzhan-ozbay/bil002-selenium-cucumber-24010903060>
 
 > Bu rapor BYS üzerinden teslim edilir (son tarih 18 Aralık 2026 Cuma). Bölüm 1–10 Kısım 1'i, en sondaki
 > Kısım 2 başlığı ise Selenium/Cucumber çalışmasını kapsamaktadır.
@@ -466,14 +468,15 @@ Pipeline şablondaki `.github/workflows/ci.yml` dosyasıyla `main` ve `develop` 
 çalışmaktadır ve hiçbir adımı değiştirilmemiştir. Checkstyle ve `hata` etiketi taşımayan testler zorunlu adımda
 yeşildir. `@hata` etiketli testler ayrı adımda kırmızı olarak çalışmakta ve özet sayfasına yazılmaktadır.
 
-Son commit'in çalışması: [BIL002 CI Pipeline #2](https://github.com/oguzhan-ozbay/bil002-bankaccount-24010903060/actions/runs/50299294043)
-(`2cb7538`, 1 dk 25 sn, **Success**). Tüm adımlar yeşildir. `@hata` adımı kırmızı testler nedeniyle 1 koduyla
-bitmiş, `continue-on-error` sayesinde pipeline'ı kırmızıya çevirmemiştir (sayfadaki "Process completed with exit
-code 1" uyarısı bu adıma aittir).
+Pipeline her push'ta çalışmıştır ve [Actions sayfasındaki](https://github.com/oguzhan-ozbay/bil002-bankaccount-24010903060/actions)
+tüm çalışmalar yeşildir. Aşağıdaki görüntü örnek bir çalışmaya aittir
+([BIL002 CI Pipeline #4](https://github.com/oguzhan-ozbay/bil002-bankaccount-24010903060/actions/runs/50300895505),
+`e5b883a`, **Success**). `@hata` adımı kırmızı testler nedeniyle 1 koduyla bitmiş, `continue-on-error` sayesinde
+pipeline'ı kırmızıya çevirmemiştir. Sayfadaki "Process completed with exit code 1" uyarısı bu adıma aittir.
 
 ![GitHub Actions çalışması](img/ci-pipeline.png)
 
-Çalışma günlüğünden ilgili satırlar (Summary sayfasındaki `@hata` özeti aynı sayıları göstermektedir):
+Çalışma günlüğünden ilgili satırlar. Summary sayfasındaki `@hata` özeti ("Toplam: 54, Hatayı yakalayan (kırmızı): 54") aynı sayıları göstermektedir:
 
 ```text
 [INFO] You have 0 Checkstyle violations.
