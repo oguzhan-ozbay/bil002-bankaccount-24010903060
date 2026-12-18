@@ -1,0 +1,22 @@
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+Creating summariser <summary>
+Created the tree successfully using /home/oguzhan/Desktop/yazilim_dogrulama_ve_sinama/bankaccount-api/performans/bankaccount-yuk-testi.jmx
+Starting standalone test @ 2026 Dec 18 15:31:36 TRT (1797597096713)
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+Yatirma hesabi: 2810836247
+summary +   4550 in 00:00:23 =  199.6/s Avg:   112 Min:    95 Max:   671 Err:     0 (0.00%) Active: 50 Started: 50 Finished: 0
+summary +   7277 in 00:00:30 =  242.6/s Avg:   105 Min:    94 Max:   608 Err:     0 (0.00%) Active: 50 Started: 50 Finished: 0
+summary =  11827 in 00:00:53 =  224.0/s Avg:   108 Min:    94 Max:   671 Err:     0 (0.00%)
+summary +   6536 in 00:00:30 =  217.7/s Avg:   109 Min:    95 Max:  1842 Err:   141 (2.16%) Active: 50 Started: 100 Finished: 50
+summary =  18363 in 00:01:23 =  221.7/s Avg:   109 Min:    94 Max:  1842 Err:   141 (0.77%)
+summary +   7244 in 00:00:30 =  241.6/s Avg:   106 Min:    94 Max:   907 Err:   167 (2.31%) Active: 50 Started: 100 Finished: 50
+summary =  25607 in 00:01:53 =  227.0/s Avg:   108 Min:    94 Max:  1842 Err:   308 (1.20%)
+Yatirma: 6921 basarili kayit, beklenen bakiye 70210.00, gerceklesen 56080.00, kayip 14130.00 TL
+Transfer: A=9925.00 B=10134.00 toplam=20059.00 (beklenen 20000.00)
+summary +   1997 in 00:00:10 =  195.9/s Avg:   110 Min:    96 Max:   973 Err:    50 (2.50%) Active: 0 Started: 1 Finished: 1
+summary =  27604 in 00:02:03 =  224.4/s Avg:   108 Min:    94 Max:  1842 Err:   358 (1.30%)
+Tidying up ...    @ 2026 Dec 18 15:33:40 TRT (1797597220194)
+... end of run
