@@ -1,0 +1,9 @@
+[H-13] Olmayan hesap -> 404 olmalı	HTTP 200
+[H-02] 0 TL yatırma -> 400 olmalı	HTTP 200 bakiye=1000.0
+[H-01] Negatif başlangıç bakiyesi -> 400 olmalı	HTTP 201 bakiye=-500.0
+[H-08] Aynı hesaba transfer -> 400 olmalı	HTTP 200
+[H-11] Faiz kuruş hassasiyeti (bakiye 1000 -> 1002.50)	HTTP 200 bakiye=1002.0
+[H-09] Zaten dondurulmuş hesabı dondur -> 409 olmalı	HTTP 200 bakiye=300.0
+[H-09] Zaten dondurulmuş hesabı dondur -> 409 olmalı	HTTP 200 bakiye=300.0
+[H-03] Dondurulmuş hesaptan çekim -> 409 olmalı	HTTP 200 bakiye=290.0
+[H-10] Bakiyeli hesabı kapat -> 409 olmalı	HTTP 200 bakiye=1002.0

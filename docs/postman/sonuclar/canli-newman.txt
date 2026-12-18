@@ -1,0 +1,220 @@
+newman
+
+BIL002 BankAccount API
+
+❏ 1 - Hesap açma ve sorgulama
+↳ Hesap aç (STANDARD, 1000)
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts [201 Created, 817B, 374ms]
+  ✓  201 veya 200 döndü
+  ✓  10 haneli hesap no
+  ✓  ACTIVE
+
+↳ Hedef hesap aç (PREMIUM, 0)
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts [201 Created, 799B, 123ms]
+  ✓  HTTP 201
+  ✓  bakiye 0
+
+↳ Geçersiz hesap türü -> 400
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts [400 Bad Request, 766B, 131ms]
+  ✓  HTTP 400
+  ✓  §7 hata formatı
+
+↳ Bozuk JSON -> 400
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts [400 Bad Request, 762B, 331ms]
+  ✓  HTTP 400
+
+↳ Tüm hesaplar -> 200
+  GET https://lab.mykucukkara.com/s/<TOKEN>/api/accounts [200 OK, 1.03kB, 136ms]
+  ✓  HTTP 200
+  ✓  dizi ve hesabı içeriyor
+
+↳ Hesap bilgisi -> 200
+  GET https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775 [200 OK, 820B, 144ms]
+  ✓  HTTP 200
+  ✓  doğru hesap
+
+❏ 2 - Para işlemleri
+↳ Para yatır 500 -> 200
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775/deposit [200 OK, 826B, 189ms]
+  ✓  HTTP 200
+  ✓  bakiye 1500
+
+↳ Para yatır limit aşımı 10000.01 -> 422
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775/deposit [422 Unprocessable Entity, 808B, 125ms]
+  ✓  HTTP 422
+
+↳ Para yatır amount yok -> 400
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775/deposit [400 Bad Request, 766B, 126ms]
+  ✓  HTTP 400
+
+↳ Para çek 200 -> 200
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775/withdraw [200 OK, 814B, 129ms]
+  ✓  HTTP 200
+  ✓  bakiye 1300
+
+↳ Para çek yetersiz bakiye -> 422
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775/withdraw [422 Unprocessable Entity, 773B, 121ms]
+  ✓  HTTP 422
+
+↳ Olmayan hesaba yatırma -> 404
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/1000000007/deposit [404 Not Found, 778B, 134ms]
+  ✓  HTTP 404
+
+↳ Transfer 300 -> 200
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/transactions/transfer [200 OK, 714B, 145ms]
+  ✓  HTTP 200
+  ✓  mesaj
+
+↳ Transfer yetersiz bakiye -> 422
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/transactions/transfer [422 Unprocessable Entity, 781B, 122ms]
+  ✓  HTTP 422
+
+↳ Transfer eksik alan -> 400
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/transactions/transfer [400 Bad Request, 786B, 103ms]
+  ✓  HTTP 400
+
+↳ İşlem geçmişi -> 200 (yeniden eskiye)
+  GET https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775/transactions [200 OK, 1.17kB, 148ms]
+  ✓  HTTP 200
+  ✓  en az 3 kayıt
+  ✓  azalan sıralı
+
+↳ İşlem geçmişi alternatif yol -> 200
+  GET https://lab.mykucukkara.com/s/<TOKEN>/api/transactions/4638057775 [200 OK, 1.17kB, 111ms]
+  ✓  HTTP 200
+
+↳ Hesap özeti (TDD) -> 200
+  GET https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775/summary [404 Not Found, 891B, 122ms]
+  1. HTTP 200
+  2. toplamlar
+
+❏ 3 - Hesap durumu
+↳ Dondur -> 200 FROZEN
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775/freeze [200 OK, 819B, 139ms]
+  ✓  HTTP 200
+  ✓  FROZEN
+
+↳ Dondurulmuş hesaba yatırma -> 409
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775/deposit [409 Conflict, 768B, 124ms]
+  ✓  HTTP 409
+  ✓  §7 hata formatı
+
+↳ Dondurulmuş hesaba faiz -> 409
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775/interest [409 Conflict, 779B, 106ms]
+  ✓  HTTP 409
+
+↳ Çöz -> 200 ACTIVE
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775/unfreeze [200 OK, 811B, 106ms]
+  ✓  HTTP 200
+  ✓  ACTIVE
+
+↳ Aktif hesabı çöz -> 409
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775/unfreeze [409 Conflict, 773B, 108ms]
+  ✓  HTTP 409
+
+❏ 4 - Bulunan hatalar (kırmızı olması beklenir)
+↳ [H-13] Olmayan hesap -> 404 olmalı
+  GET https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/1000000008 [200 OK, 556B, 107ms]
+  3. HTTP 404 (R-10.2)
+
+↳ [H-02] 0 TL yatırma -> 400 olmalı
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775/deposit [200 OK, 819B, 115ms]
+  4. HTTP 400 (R-2.2)
+
+↳ [H-01] Negatif başlangıç bakiyesi -> 400 olmalı
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts [201 Created, 801B, 129ms]
+  5. HTTP 400 (R-1.4)
+
+↳ [H-08] Aynı hesaba transfer -> 400 olmalı
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/transactions/transfer [200 OK, 715B, 132ms]
+  6. HTTP 400 (R-4.4)
+
+↳ [H-11] Faiz kuruş hassasiyeti (bakiye 1000 -> 1002.50)
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775/interest [200 OK, 816B, 193ms]
+  ✓  HTTP 200
+  7. R-8.3: 1000 TL için faiz 2.50
+
+↳ [H-09] Zaten dondurulmuş hesabı dondur -> 409 olmalı
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/7926642060/freeze [200 OK, 811B, 138ms]
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/7926642060/freeze [200 OK, 819B, 113ms]
+  8. HTTP 409 (R-5.1)
+
+↳ [H-03] Dondurulmuş hesaptan çekim -> 409 olmalı
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/7926642060/withdraw [200 OK, 821B, 193ms]
+  9. HTTP 409 (R-3.3)
+
+↳ [H-10] Bakiyeli hesabı kapat -> 409 olmalı
+  POST https://lab.mykucukkara.com/s/<TOKEN>/api/accounts/4638057775/close [200 OK, 823B, 132ms]
+ 10. HTTP 409 (R-7.2)
+
+┌─────────────────────────┬────────────────────┬────────────────────┐
+│                         │           executed │             failed │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              iterations │                  1 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│                requests │                 32 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│            test-scripts │                 31 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│      prerequest-scripts │                  1 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              assertions │                 47 │                 10 │
+├─────────────────────────┴────────────────────┴────────────────────┤
+│ total run duration: 4.9s                                          │
+├───────────────────────────────────────────────────────────────────┤
+│ total data received: 6.72kB (approx)                              │
+├───────────────────────────────────────────────────────────────────┤
+│ average response time: 145ms [min: 103ms, max: 374ms, s.d.: 58ms] │
+└───────────────────────────────────────────────────────────────────┘
+
+   #  failure         detail                                                                                                          
+                                                                                                                                      
+ 01.  AssertionError  HTTP 200                                                                                                        
+                      expected response to have status code 200 but got 404                                                           
+                      at assertion:0 in test-script                                                                                   
+                      inside "2 - Para işlemleri / Hesap özeti (TDD) -> 200"                                                          
+                                                                                                                                      
+ 02.  AssertionError  toplamlar                                                                                                       
+                      expected undefined to deeply equal 500                                                                          
+                      at assertion:1 in test-script                                                                                   
+                      inside "2 - Para işlemleri / Hesap özeti (TDD) -> 200"                                                          
+                                                                                                                                      
+ 03.  AssertionError  HTTP 404 (R-10.2)                                                                                               
+                      expected response to have status code 404 but got 200                                                           
+                      at assertion:0 in test-script                                                                                   
+                      inside "4 - Bulunan hatalar (kırmızı olması beklenir) / [H-13] Olmayan hesap -> 404 olmalı"                     
+                                                                                                                                      
+ 04.  AssertionError  HTTP 400 (R-2.2)                                                                                                
+                      expected response to have status code 400 but got 200                                                           
+                      at assertion:0 in test-script                                                                                   
+                      inside "4 - Bulunan hatalar (kırmızı olması beklenir) / [H-02] 0 TL yatırma -> 400 olmalı"                      
+                                                                                                                                      
+ 05.  AssertionError  HTTP 400 (R-1.4)                                                                                                
+                      expected response to have status code 400 but got 201                                                           
+                      at assertion:0 in test-script                                                                                   
+                      inside "4 - Bulunan hatalar (kırmızı olması beklenir) / [H-01] Negatif başlangıç bakiyesi -> 400 olmalı"        
+                                                                                                                                      
+ 06.  AssertionError  HTTP 400 (R-4.4)                                                                                                
+                      expected response to have status code 400 but got 200                                                           
+                      at assertion:0 in test-script                                                                                   
+                      inside "4 - Bulunan hatalar (kırmızı olması beklenir) / [H-08] Aynı hesaba transfer -> 400 olmalı"              
+                                                                                                                                      
+ 07.  AssertionError  R-8.3: 1000 TL için faiz 2.50                                                                                   
+                      expected 1002 to be close to 1002.5 +/- 0.001                                                                   
+                      at assertion:1 in test-script                                                                                   
+                      inside "4 - Bulunan hatalar (kırmızı olması beklenir) / [H-11] Faiz kuruş hassasiyeti (bakiye 1000 -> 1002.50)" 
+                                                                                                                                      
+ 08.  AssertionError  HTTP 409 (R-5.1)                                                                                                
+                      expected response to have status code 409 but got 200                                                           
+                      at assertion:0 in test-script                                                                                   
+                      inside "4 - Bulunan hatalar (kırmızı olması beklenir) / [H-09] Zaten dondurulmuş hesabı dondur -> 409 olmalı"   
+                                                                                                                                      
+ 09.  AssertionError  HTTP 409 (R-3.3)                                                                                                
+                      expected response to have status code 409 but got 200                                                           
+                      at assertion:0 in test-script                                                                                   
+                      inside "4 - Bulunan hatalar (kırmızı olması beklenir) / [H-03] Dondurulmuş hesaptan çekim -> 409 olmalı"        
+                                                                                                                                      
+ 10.  AssertionError  HTTP 409 (R-7.2)                                                                                                
+                      expected response to have status code 409 but got 200                                                           
+                      at assertion:0 in test-script                                                                                   
+                      inside "4 - Bulunan hatalar (kırmızı olması beklenir) / [H-10] Bakiyeli hesabı kapat -> 409 olmalı"             
