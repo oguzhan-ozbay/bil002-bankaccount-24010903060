@@ -476,7 +476,11 @@ pipeline'ı kırmızıya çevirmemiştir. Sayfadaki "Process completed with exit
 
 ![GitHub Actions çalışması](img/ci-pipeline.png)
 
-Çalışma günlüğünden ilgili satırlar. Summary sayfasındaki `@hata` özeti ("Toplam: 54, Hatayı yakalayan (kırmızı): 54") aynı sayıları göstermektedir:
+Çalışmanın Summary sayfasındaki `@hata` özeti: 54 testin 54'ü kırmızıdır, hatayı artık yakalamayan test yoktur.
+
+![@hata özeti](img/ci-hata-ozeti.png)
+
+Çalışma günlüğündeki ilgili satırlar da aynı sayıları göstermektedir:
 
 ```text
 [INFO] You have 0 Checkstyle violations.
