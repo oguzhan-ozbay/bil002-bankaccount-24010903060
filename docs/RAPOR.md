@@ -1,9 +1,9 @@
 # BIL 002 Dönem Projesi Test Raporu
 
-**Öğrenci Adı:** Oğuzhan Özbay
-**Öğrenci No:** ⟨DOLDUR⟩
-**Tarih:** ⟨DOLDUR⟩
-**Kısım 1 Repo URL (BankAccount):** ⟨DOLDUR: https://github.com/kullanici/repo⟩
+**Öğrenci Adı:** Oğuzhan Özbay\
+**Öğrenci No:** ⟨DOLDUR⟩\
+**Tarih:** 18 Aralık 2026\
+**Kısım 1 Repo URL (BankAccount):** ⟨DOLDUR: https://github.com/kullanici/repo⟩\
 **Kısım 2 Repo URL (Selenium + Cucumber):** ⟨DOLDUR: https://github.com/kullanici/repo⟩
 
 > Bu rapor BYS üzerinden teslim edilir (son tarih 18 Aralık 2026 Cuma). Bölüm 1–10 Kısım 1'i, en sondaki
@@ -188,9 +188,9 @@ sabit değer döndüren bir üreteçle değiştirilerek (hata enjeksiyonu) zorla
 ![JaCoCo raporu](img/jacoco.png)
 ![JaCoCo service paketi](img/jacoco-service.png)
 
-**Branch Coverage (service paketi):** %100 (52 / 52 dal; `AccountService` 48/48, `TransactionService` 4/4)
-**Statement / Instruction Coverage (service paketi):** %100 (670 / 670 komut, 132 / 132 satır)
-**Proje geneli:** dal %96, komut %89 (kalan eksikler `dto`/`model` erişim metotları, `GlobalExceptionHandler.handleOther` ve `main` metodu)
+**Branch Coverage (service paketi):** %100 (52 / 52 dal; `AccountService` 48/48, `TransactionService` 4/4)\
+**Statement / Instruction Coverage (service paketi):** %100 (670 / 670 komut, 132 / 132 satır)\
+**Proje geneli:** dal %96, komut %89 (kalan eksikler `dto`/`model` erişim metotları, `GlobalExceptionHandler.handleOther` ve `main` metodu)\
 **Ham veri:** [`docs/kapsama/jacoco.csv`](kapsama/jacoco.csv)
 
 | Metot | Dal (koşul) | Test Metodu | Kapsandı mı? |
@@ -374,25 +374,31 @@ Aşağıdaki tablo MockMvc testlerini endpoint bazında listelemektedir.
 
 ### 6.2 Canlı Servis Kabul ve Keşif Testi
 
-Postman koleksiyonu `BIL002-Canli` ortamıyla (`baseUrl = https://lab.mykucukkara.com/s/<TOKEN>`) Collection
-Runner üzerinden canlı servise karşı çalıştırılmıştır. Koleksiyonun dördüncü klasöründeki istekler gereksinime
-göre doğru davranışı doğrulamaktadır ve kasıtlı hataları gösterdikleri için kırmızı olmaları beklenmektedir.
+Postman koleksiyonu `BIL002-Canli` ortamıyla (`baseUrl = https://lab.mykucukkara.com/s/<TOKEN>`) 18 Aralık 2026'da
+Postman'in komut satırı koşucusu newman ile canlı servise karşı çalıştırılmıştır (`canli_testler.sh`). Koleksiyonun
+dördüncü klasöründeki istekler gereksinime göre doğru davranışı doğrulamaktadır ve kasıtlı hataları gösterdikleri
+için kırmızı olmaları beklenmektedir. Tam çıktı `docs/postman/sonuclar/canli-newman.txt` dosyasındadır.
 
-⟨DOLDUR: Collection Runner ekran görüntüsü → `docs/img/postman-canli.png`⟩
+Sonuç: 32 istek, 47 doğrulama, 10 kırmızı. 1–3. klasörlerdeki 38 doğrulamanın 36'sı geçmiştir. Geçmeyen iki doğrulama
+TDD ile eklenen `GET /{no}/summary` isteğine aittir. Canlı servis şablondaki kodu çalıştırdığı ve bu özellik yalnızca
+bu repoda eklendiği için canlıda 404 dönmesi beklenen bir durumdur, uygulama hatası değildir. Dördüncü klasördeki
+8 hata isteğinin 8'i de beklendiği gibi kırmızıdır.
+
+![newman canlı çalıştırma](img/postman-canli.png)
 
 | İstek | Beklenen | Canlıda gerçekleşen | İlgili hata |
 |-------|----------|---------------------|-------------|
-| `[H-13]` GET olmayan hesap | 404 | ⟨DOLDUR⟩ | H-13 |
-| `[H-02]` 0 TL yatırma | 400 | ⟨DOLDUR⟩ | H-02 |
-| `[H-01]` negatif başlangıç bakiyesi | 400 | ⟨DOLDUR⟩ | H-01 |
-| `[H-08]` aynı hesaba transfer | 400 | ⟨DOLDUR⟩ | H-08 |
-| `[H-11]` faiz 1.000 → 1.002,50 | 1.002,50 | ⟨DOLDUR⟩ | H-11 |
-| `[H-09]` tekrar dondurma | 409 | ⟨DOLDUR⟩ | H-09 |
-| `[H-03]` dondurulmuş hesaptan çekim | 409 | ⟨DOLDUR⟩ | H-03 |
-| `[H-10]` bakiyeli hesabı kapatma | 409 | ⟨DOLDUR⟩ | H-10 |
+| `[H-13]` GET olmayan hesap | 404 | 200, boş gövde | H-13 |
+| `[H-02]` 0 TL yatırma | 400 | 200, DEPOSIT kabul edildi (bakiye 1.000 değişmedi) | H-02 |
+| `[H-01]` negatif başlangıç bakiyesi | 400 | 201, bakiyesi -500 TL olan hesap açıldı | H-01 |
+| `[H-08]` aynı hesaba transfer | 400 | 200 "Transfer başarılı" | H-08 |
+| `[H-11]` faiz 1.000 → 1.002,50 | 1.002,50 | 1.002,00 | H-11 |
+| `[H-09]` tekrar dondurma | 409 | 200 (ikinci dondurma da kabul edildi) | H-09 |
+| `[H-03]` dondurulmuş hesaptan çekim | 409 | 200, FROZEN hesabın bakiyesi 300 → 290 TL | H-03 |
+| `[H-10]` bakiyeli hesabı kapatma | 409 | 200, 1.002 TL bakiyeli hesap CLOSED oldu | H-10 |
 
-Canlı servisteki kod yereldeki kodla aynı olduğu için tek istekle tekrarlanabilen hataların hepsinin canlıda da
-görülmesi beklenmektedir. Yalnızca canlı servis ve gerçek yük altında anlamlı biçimde gösterilebilen bulgu H-15
+Canlı servisteki kod yereldeki kodla aynı olduğu için tek istekle tekrarlanabilen hataların hepsi canlıda da
+aynı biçimde görülmüştür. Yalnızca canlı servis ve gerçek yük altında anlamlı biçimde gösterilebilen bulgu H-15
 (eşzamanlı isteklerde güncelleme kaybı) olup Bölüm 7'de ele alınmaktadır.
 
 ---
@@ -411,21 +417,37 @@ transfer hesaplarında ise "A + B = 20.000" eşitliği kontrol edilmektedir.
 
 | Senaryo | Kullanıcı Sayısı | Ort. Yanıt Süresi (ms) | 90p (ms) | Throughput (istek/sn) | Hata % |
 |---------|-----------------:|-----------------------:|---------:|----------------------:|-------:|
-| S1 — Para yatır 10 TL | 50 | ⟨DOLDUR⟩ | ⟨DOLDUR⟩ | ⟨DOLDUR⟩ | ⟨DOLDUR⟩ |
-| S1 — Bakiye sorgula | 50 | ⟨DOLDUR⟩ | ⟨DOLDUR⟩ | ⟨DOLDUR⟩ | ⟨DOLDUR⟩ |
-| S2 — Transfer A → B | 50 | ⟨DOLDUR⟩ | ⟨DOLDUR⟩ | ⟨DOLDUR⟩ | ⟨DOLDUR⟩ |
-| S2 — Transfer B → A | 50 | ⟨DOLDUR⟩ | ⟨DOLDUR⟩ | ⟨DOLDUR⟩ | ⟨DOLDUR⟩ |
+| S1 — Para yatır 10 TL | 50 | 109,6 | 122 | 115,3 | 0,00 |
+| S1 — Bakiye sorgula | 50 | 106,6 | 117 | 115,6 | 0,00 |
+| S2 — Transfer A → B | 50 | 109,6 | 121 | 114,7 | 2,46 |
+| S2 — Transfer B → A | 50 | 108,3 | 120 | 114,9 | 2,70 |
+| **Toplam** (kurulum ve kontrol dahil 27.604 istek) | — | 108,6 | 117 | 224,6 | 1,30 |
+
+Çalıştırma: 18 Aralık 2026, 15:31–15:33. Ham veri `performans/sonuclar/sonuc.csv`, HTML rapor
+`performans/sonuclar/html/index.html`, konsol çıktısı `performans/sonuclar/konsol.txt`.
 
 **Tutarlılık bulguları**
 
 | Kontrol | Beklenen | Gerçekleşen |
 |---------|----------|-------------|
-| Yatırma hesabı bakiyesi | 1.000 + ⟨DOLDUR: başarılı kayıt sayısı⟩ × 10 = ⟨DOLDUR⟩ TL | ⟨DOLDUR⟩ TL |
-| A + B toplamı | 20.000,00 TL | ⟨DOLDUR⟩ TL |
+| Yatırma hesabı bakiyesi | 1.000 + 6.921 × 10 = 70.210,00 TL | 56.080,00 TL (**14.130 TL kayıp**, 1.413 yatırma kayboldu, %20,4) |
+| A + B toplamı | 20.000,00 TL | 20.059,00 TL (A = 9.925, B = 10.134; **59 TL fazla**) |
 
-**Yorum.** ⟨DOLDUR: ortalama ve 90p yanıt süresi ile throughput'u yorumla. Darboğaz var mı (örn. 90p ortalamanın
-çok üstündeyse kilit beklemesi/kuyruklanma), hata yüzdesi neyden kaynaklanıyor (5xx kilit zaman aşımı mı, 403/
-"kapasite dolu" mu)?⟩ Kod incelemesinde `Account` varlığında `@Version` alanı ya da satır kilidi bulunmadığı ve
+**Yorum.** Yanıt süreleri düşük ve kararlıdır: ortalama ~108 ms, 90. persentil 117–122 ms, medyan 104 ms. 90p'nin
+ortalamaya bu kadar yakın olması belirgin bir kuyruklanma ya da kilit beklemesi olmadığını göstermektedir. En düşük
+yanıt süresi 94 ms olduğu için sürenin büyük kısmı ağ gecikmesidir. Throughput, 100 ms düşünme süresiyle 50
+kullanıcının ulaşabileceği üst sınıra yakındır (her istek ≈ 100 ms bekleme + 108 ms yanıt → ~240 istek/sn; ölçülen 224,6 istek/sn, ısınma süresi dahil), yani bu yükte sunucu
+darboğaz oluşturmamıştır. Tek aykırılık transferlerde görülen 1.842 ms'lik en yüksek süre ve 99. persentilin
+(210 ms) yükselmesidir. S1'de hiç hata yokken S2'deki hataların (%2,6, 356 istek) tamamı HTTP 500'dür. 403 ya da
+"kapasite dolu" yanıtı alınmamıştır. Aynı plan yerelde çalıştırıldığında uygulama logunda karşılıklı (A→B ve B→A)
+transferlerin satırları ters sırada kilitlemesinden kaynaklanan `Deadlock detected` hatası görülmüştür. Canlıdaki
+500'lerin de aynı nedenden kaynaklandığı değerlendirilmektedir. Gereksinimler §7 bu durumu "beklenmeyen sunucu
+hatası" olarak 500 ile eşlediği için ayrı bir hata numarası verilmemiş, ancak eşzamanlılık altında ortaya çıkan bir
+kararlılık sorunu olarak not edilmiştir.
+
+Asıl bulgu tutarlılık kontrolündedir. Yatırma senaryosunda 6.921 isteğin hepsi 200 dönmüş ve 6.921 DEPOSIT SUCCESS
+kaydı oluşmuş, buna rağmen bakiye 14.130 TL eksik çıkmıştır. Transfer senaryosunda iki hesabın toplamı 59 TL artmıştır,
+yani sistemde para kendiliğinden oluşmuştur (G-5, R-4.6). Kod incelemesinde `Account` varlığında `@Version` alanı ya da satır kilidi bulunmadığı ve
 bakiyenin "oku → hesapla → yaz" biçiminde güncellendiği görülmüştür. Bu nedenle eşzamanlı yatırmalarda bazı
 güncellemelerin kaybolması, yani son bakiyenin başarılı kayıtların toplamından düşük çıkması beklenmektedir
 (H-15). Aynı durum yerelde `EsZamanliIslemTest` ile de ölçülmüştür: 400 eşzamanlı 10 TL yatırmanın tamamı başarılı
@@ -433,8 +455,8 @@ dönmesine rağmen bakiye beklenen 5.000 TL yerine yaklaşık 1.500 TL olmuştur
 önce yerelde de denenmiştir (`performans/sonuclar/yerel-deneme-ozet.txt`). Bu denemede yatırma hesabında 15.000 TL
 kayıp, transfer hesaplarında A + B = 20.023 TL ölçülmüş, karşılıklı transferlerde ise veritabanı kilitlenmesi
 (H2 "Deadlock detected") nedeniyle isteklerin yaklaşık %1,6'sı 500 dönmüştür. Yerel sonuçlar yalnızca planın
-doğrulanması içindir, tablodaki değerler canlı servisten alınmıştır.
-⟨DOLDUR: canlıda ölçülen fark buraya yazılınca bulgu canlıda da kanıtlanmış olur. Fark 0 çıktıysa bunu dürüstçe belirt.⟩
+doğrulanması içindir, tablodaki değerler canlı servisten alınmıştır. Canlıda ölçülen 14.130 TL kayıp ve 59 TL
+fazlalık H-15'i gerçek dağıtım ortamında ve HTTP üzerinden kanıtlamaktadır.
 
 ---
 
@@ -628,7 +650,7 @@ Her hata kaydı rehberdeki alanlara göre düzenlenmiştir.
 |------|-------|
 | İhlal edilen gereksinim | R-2.5 (yeni bakiye = eski bakiye + amount), G-5, R-1.5'teki "eşzamanlı istekler dahil" vurgusu |
 | Yeniden üretme | Tek hesap aç, aynı hesaba çok sayıda paralel `deposit` gönder (JMeter S1 ya da `EsZamanliIslemTest`), sonra bakiye ile başarılı DEPOSIT kayıtlarının toplamını karşılaştır |
-| Beklenen / Gerçekleşen | bakiye = başlangıç + başarılı kayıt sayısı × tutar / **Yerel (`EsZamanliIslemTest`, 16 iş parçacığı, 400 × 10 TL):** 400 yatırmanın hepsi başarılı ve 400 DEPOSIT SUCCESS kaydı oluşmuş, buna rağmen bakiye 5.000 TL yerine 1.450–1.530 TL çıkmıştır (art arda 5 koşuda 1.530 / 1.510 / 1.470 / 1.450 / 1.520 TL, yani her seferinde yaklaşık 3.500 TL kayıp). Kayıtlar yazılıp bakiye kaybolduğu için müşteri geçmişte görünen parayı hesabında bulamamaktadır. **Yerel JMeter denemesi (HTTP, 20 kullanıcı, 30 sn):** 2.728 başarılı yatırmada beklenen 28.280 TL yerine 13.280 TL (15.000 TL kayıp). Eşzamanlı transferlerde A + B toplamı 20.000 TL yerine 20.023 TL çıkmıştır, yani güncelleme kaybı transferde sistemde para oluşmasına yol açmaktadır (G-5, R-4.6). Özet: `performans/sonuclar/yerel-deneme-ozet.txt`. **Canlı (JMeter):** ⟨DOLDUR: canlı JMeter tutarlılık kontrolündeki fark⟩ |
+| Beklenen / Gerçekleşen | bakiye = başlangıç + başarılı kayıt sayısı × tutar / **Yerel (`EsZamanliIslemTest`, 16 iş parçacığı, 400 × 10 TL):** 400 yatırmanın hepsi başarılı ve 400 DEPOSIT SUCCESS kaydı oluşmuş, buna rağmen bakiye 5.000 TL yerine 1.450–1.530 TL çıkmıştır (art arda 5 koşuda 1.530 / 1.510 / 1.470 / 1.450 / 1.520 TL, yani her seferinde yaklaşık 3.500 TL kayıp). Kayıtlar yazılıp bakiye kaybolduğu için müşteri geçmişte görünen parayı hesabında bulamamaktadır. **Yerel JMeter denemesi (HTTP, 20 kullanıcı, 30 sn):** 2.728 başarılı yatırmada beklenen 28.280 TL yerine 13.280 TL (15.000 TL kayıp). Eşzamanlı transferlerde A + B toplamı 20.000 TL yerine 20.023 TL çıkmıştır, yani güncelleme kaybı transferde sistemde para oluşmasına yol açmaktadır (G-5, R-4.6). Özet: `performans/sonuclar/yerel-deneme-ozet.txt`. **Canlı (JMeter, 50 kullanıcı, 60 sn):** 6.921 başarılı yatırmada beklenen 70.210 TL yerine 56.080 TL (**14.130 TL kayıp**). Transfer hesaplarında A + B = 20.059 TL (59 TL fazla) |
 | Yakalayan test | `EsZamanliIslemTest.esZamanliYatirma_bakiyeTutarliKalmali` (CC-01), JMeter "R-2.5 bakiye tutarlılığı" doğrulaması |
 | Teknik / Etki | Beyaz kutu, performans (canlı servis), statik analiz / Kritik |
 
@@ -650,7 +672,9 @@ yalnızca beyaz kutu bakışıyla (test verisine dünkü tarihli kayıt yazarak)
 çok düşük olasılıkla ortaya çıktığı için ancak rastgele üretecin kontrol edildiği bir hata enjeksiyonu testiyle
 kanıtlanabilmiştir. H-13 servis katmanında değil controller'da olduğu için servis üzerinden çalışan kara/beyaz
 kutu testleri tarafından değil, yalnızca API/entegrasyon testleri tarafından yakalanmıştır. H-15 tek istekle
-hiçbir zaman görünmemekte, eşzamanlı yük altında ortaya çıkmaktadır. Statik kod incelemesi ise kodu hiç
+hiçbir zaman görünmemekte, eşzamanlı yük altında ortaya çıkmaktadır. Canlı serviste JMeter ile ölçülen 14.130 TL
+kayıp, transferlerde iki hesabın toplamının 59 TL artması ve karşılıklı transferlerdeki HTTP 500 yanıtları yalnızca
+gerçek eşzamanlı yük altında görülebilmiştir. Statik kod incelemesi ise kodu hiç
 çalıştırmadan altı hatanın kök nedenini (kullanılmayan `target` parametresi, tam sayı bölmesi, eksik
 `requireActive` çağrısı vb.) göstermiştir.
 
