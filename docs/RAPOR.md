@@ -466,8 +466,21 @@ Pipeline şablondaki `.github/workflows/ci.yml` dosyasıyla `main` ve `develop` 
 çalışmaktadır ve hiçbir adımı değiştirilmemiştir. Checkstyle ve `hata` etiketi taşımayan testler zorunlu adımda
 yeşildir. `@hata` etiketli testler ayrı adımda kırmızı olarak çalışmakta ve özet sayfasına yazılmaktadır.
 
+Son commit'in çalışması: [BIL002 CI Pipeline #2](https://github.com/oguzhan-ozbay/bil002-bankaccount-24010903060/actions/runs/50299294043)
+(`2cb7538`, 1 dk 25 sn, **Success**). Tüm adımlar yeşildir. `@hata` adımı kırmızı testler nedeniyle 1 koduyla
+bitmiş, `continue-on-error` sayesinde pipeline'ı kırmızıya çevirmemiştir (sayfadaki "Process completed with exit
+code 1" uyarısı bu adıma aittir).
+
 ![GitHub Actions çalışması](img/ci-pipeline.png)
-![@hata özeti](img/ci-hata-ozeti.png)
+
+Çalışma günlüğünden ilgili satırlar (Summary sayfasındaki `@hata` özeti aynı sayıları göstermektedir):
+
+```text
+[INFO] You have 0 Checkstyle violations.
+[INFO] Tests run: 175, Failures: 0, Errors: 0, Skipped: 0
+[ERROR] Tests run: 54, Failures: 54, Errors: 0, Skipped: 0
+@hata testleri: toplam=54, kirmizi=54
+```
 
 | Adım | Sonuç |
 |------|-------|
