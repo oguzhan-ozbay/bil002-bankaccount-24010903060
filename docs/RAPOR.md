@@ -779,7 +779,10 @@ komutu çalıştırıp Cucumber HTML raporunu artifact olarak yüklemektedir.
 [INFO] Total time:  01:00 min
 ```
 
-Testler art arda iki kez çalıştırılmış ve iki koşuda da 14 senaryonun tamamı geçmiştir. Cucumber HTML raporu
+Testler yerelde art arda iki kez çalıştırılmış ve iki koşuda da 14 senaryonun tamamı geçmiştir. Aynı testler
+Kısım 2 reposunun [GitHub Actions çalışmasında](https://github.com/oguzhan-ozbay/bil002-selenium-cucumber-24010903060/actions/runs/50300309937)
+headless Chrome ile de `Tests run: 14, Failures: 0` sonucuyla geçmiştir. İlk denemede Maven Central geçici olarak
+"429 Too Many Requests" döndürdüğü için bağımlılıklar indirilememiş, çalışma yeniden başlatıldığında yeşil olmuştur. Cucumber HTML raporu
 Kısım 2 reposunda `docs/cucumber-report.html` olarak da bulunmaktadır.
 
 ![Kısım 2 Cucumber raporu](img/kisim2-cucumber.png)
