@@ -1,10 +1,10 @@
 # BIL 002 Dönem Projesi Test Raporu
 
 **Öğrenci Adı:** Oğuzhan Özbay\
-**Öğrenci No:** ⟨DOLDUR⟩\
+**Öğrenci No:** 24010903060\
 **Tarih:** 18 Aralık 2026\
-**Kısım 1 Repo URL (BankAccount):** ⟨DOLDUR: https://github.com/kullanici/repo⟩\
-**Kısım 2 Repo URL (Selenium + Cucumber):** ⟨DOLDUR: https://github.com/kullanici/repo⟩
+**Kısım 1 Repo URL (BankAccount):** https://github.com/oguzhan-ozbay/bil002-bankaccount-24010903060\
+**Kısım 2 Repo URL (Selenium + Cucumber):** https://github.com/oguzhan-ozbay/bil002-selenium-cucumber-24010903060
 
 > Bu rapor BYS üzerinden teslim edilir (son tarih 18 Aralık 2026 Cuma). Bölüm 1–10 Kısım 1'i, en sondaki
 > Kısım 2 başlığı ise Selenium/Cucumber çalışmasını kapsamaktadır.
