@@ -248,7 +248,7 @@ olmadığı için TDD-01, TDD-02 ve TDD-03 `Status expected:<200> but was:<404>`
 (olmayan hesap → 404) Spring'in eşleşmeyen yol için zaten 404 döndürmesi nedeniyle bu aşamada da geçmektedir.
 
 ```text
-$ git checkout f2e9acd && mvn test -Dtest=HesapOzetiTddTest
+$ git checkout 4352054 && mvn test -Dtest=HesapOzetiTddTest
 [ERROR] Tests run: 4, Failures: 3, Errors: 0, Skipped: 0 <<< FAILURE! -- in tr.edu.sakarya.bil002.tdd.HesapOzetiTddTest
 [ERROR] tr.edu.sakarya.bil002.tdd.HesapOzetiTddTest.ozet_transferVeFaiz_toplamlaraGirmez <<< FAILURE!
 java.lang.AssertionError: Status expected:<200> but was:<404>
@@ -260,7 +260,7 @@ java.lang.AssertionError: Status expected:<200> but was:<404>
 [INFO] BUILD FAILURE
 ```
 
-Yeşil commit'te (`git checkout 3de20be`) aynı komut `Tests run: 4, Failures: 0, Errors: 0` ve `BUILD SUCCESS`
+Yeşil commit'te (`git checkout 4fb32c8`) aynı komut `Tests run: 4, Failures: 0, Errors: 0` ve `BUILD SUCCESS`
 vermektedir.
 
 **Yeşil (Green).** Testi geçiren en küçük değişiklik yapılmıştır. `AccountSummary` record'u, `AccountService.getSummary()`
@@ -276,9 +276,9 @@ yeşil kalmıştır.
 
 | Adım | Commit mesajı | Hash |
 |------|---------------|------|
-| Red | `test(red): hesap özeti için başarısız test` | `f2e9acd` |
-| Green | `feat(green): hesap özeti endpoint'i` | `3de20be` |
-| Refactor | `refactor: özet hesaplamasını TransactionService'e taşı` | `2d172ab` |
+| Red | `test(red): hesap özeti için başarısız test` | `4352054` |
+| Green | `feat(green): hesap özeti endpoint'i` | `4fb32c8` |
+| Refactor | `refactor: özet hesaplamasını TransactionService'e taşı` | `b3cd9fa` |
 
 ---
 
